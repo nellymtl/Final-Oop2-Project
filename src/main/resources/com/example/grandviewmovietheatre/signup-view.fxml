@@ -5,9 +5,9 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<AnchorPane prefHeight="900.0" prefWidth="700.0" styleClass="root-pane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.grandviewmovietheatre.SignupViewController">
+<AnchorPane prefHeight="900.0" prefWidth="700.0" styleClass="root-pane" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Controllers.SignupViewController">
 
-    <VBox alignment="TOP_CENTER" spacing="25" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="40.0">
+<VBox alignment="TOP_CENTER" spacing="25" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="40.0">
 
         <!-- Cinema Name -->
         <Label styleClass="cinema-title" text="GRANDVIEW" />
@@ -54,12 +54,14 @@
                 <PasswordField fx:id="passwordField" promptText="Enter your password" styleClass="custom-field" />
             </VBox>
 
-            <Button fx:id="createAccountButton" maxWidth="Infinity" prefHeight="60" styleClass="create-button" text="Create Account" />
+            <Button fx:id="createAccountButton" maxWidth="Infinity" prefHeight="60" styleClass="create-button" text="Create Account"
+                    onAction="#createAccount"/>
 
             <HBox alignment="CENTER" spacing="5">
                 <Label styleClass="normal-text" text="Already have an account?" />
 
-                <Hyperlink fx:id="loginLink" styleClass="login-link" text="Log In" />
+                <Hyperlink fx:id="loginLink" styleClass="login-link" text="Log In"
+                           onAction="#goToLogin"/>
             </HBox>
 
         </VBox>
