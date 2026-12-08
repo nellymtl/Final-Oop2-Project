@@ -43,7 +43,10 @@ public class BrowserViewController {
                 "Github pt2",
                 "Scared to Commit",
                 "The unfixed error in java",
-                "The last Program"
+                "The last Program",
+                "Last night submissions",
+                "Why CST?"
+
         );
     }
 
