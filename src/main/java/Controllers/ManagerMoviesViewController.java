@@ -40,7 +40,7 @@ public class ManagerMoviesViewController {
     @FXML
     private ListView<Movie> movieListView;
 
-    private final ObservableList<Movie> movies = FXCollections.observableArrayList();
+    private final static ObservableList<Movie> movies = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
@@ -52,7 +52,7 @@ public class ManagerMoviesViewController {
         }
     }
 
-    public ObservableList<Movie> getMovies() {
+    public static ObservableList<Movie> getSharedMovies() {
         return movies;
     }
 
@@ -127,7 +127,7 @@ public class ManagerMoviesViewController {
         Movie selected = getSelectedMovie();
         if (selected == null) {
             showAlert(Alert.AlertType.WARNING, "No Movie Selected",
-                    "Select a movie from the list before deleting.");
+                    "Select a movie from the list  before deleting.");
             return;
         }
 
