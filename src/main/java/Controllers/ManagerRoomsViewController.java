@@ -1,10 +1,13 @@
 package Controllers;
 
-import javafx.event.ActionEvent;
 import Model.ScreeningRoom;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -17,7 +20,6 @@ import java.util.Objects;
  * manager interface. Displays available {@link ScreeningRoom} items and selected room details
  * with safe exception and null handling.
  */
-
 public class ManagerRoomsViewController {
     @FXML
     private ListView<ScreeningRoom> roomListView;
@@ -27,9 +29,6 @@ public class ManagerRoomsViewController {
 
     private final ObservableList<ScreeningRoom> screeningRooms = FXCollections.observableArrayList();
 
-    /**
-     * Initializes the screening room list view and binds selection changes to the details label.
-     */
     @FXML
     public void initialize() {
         if (roomListView != null) {
@@ -41,12 +40,6 @@ public class ManagerRoomsViewController {
         updateDetailsLabel(null);
     }
 
-    /**
-     * Populates the observable list of screening rooms from a service or parent controller.
-     *
-     * @param rooms list of {@link ScreeningRoom} instances to display
-     * @throws IllegalArgumentException if {@code rooms} is null
-     */
     public void setScreeningRooms(List<ScreeningRoom> rooms) {
         if (rooms == null) {
             throw new IllegalArgumentException("Screening rooms list cannot be null.");
@@ -62,18 +55,10 @@ public class ManagerRoomsViewController {
         }
     }
 
-    /**
-     * Returns the observable list of screening rooms currently held by this view controller.
-     *
-     * @return observable list of screening rooms
-     */
     public ObservableList<ScreeningRoom> getScreeningRooms() {
         return screeningRooms;
     }
 
-    /**
-     * Refreshes the displayed screening room list and updates the selection summary.
-     */
     @FXML
     public void handleRefreshRooms() {
         try {
@@ -87,9 +72,6 @@ public class ManagerRoomsViewController {
         }
     }
 
-    /**
-     * Displays details for the currently selected screening room in an alert dialog.
-     */
     @FXML
     public void handleInspectSelectedRoom() {
         if (roomListView == null) {
@@ -106,6 +88,22 @@ public class ManagerRoomsViewController {
         }
 
         showAlert(Alert.AlertType.INFORMATION, "Screening Room Details", selected.getSummary());
+    }
+
+    /**
+     * Returns to the manager menu.
+     */
+    @FXML
+    private void handleBack(ActionEvent event) {
+        try {
+            Parent root = FXMLLoader.load(
+                    getClass().getResource("/com/example/grandviewmovietheatre/manager-menu-view.fxml"));
+            ((Node) event.getSource()).getScene().setRoot(root);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Navigation Error",
+                    "Could not return to menu: " + ex.getMessage());
+        }
     }
 
     private void updateDetailsLabel(ScreeningRoom room) {
@@ -128,20 +126,19 @@ public class ManagerRoomsViewController {
         alert.showAndWait();
     }
 
+    @FXML
     public void handleAddRoom(ActionEvent event) {
-
     }
 
+    @FXML
     public void handleUpdateRoom(ActionEvent event) {
-
     }
 
+    @FXML
     public void handleDeleteRoom(ActionEvent event) {
-
     }
 
+    @FXML
     public void handleClearForm(ActionEvent event) {
-        
     }
 }
-

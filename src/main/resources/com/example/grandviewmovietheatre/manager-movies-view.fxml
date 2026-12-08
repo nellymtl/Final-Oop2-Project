@@ -52,32 +52,33 @@
                         <ColumnConstraints percentWidth="64"/>
                     </columnConstraints>
 
-                    <Label text="Title:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                    <TextField fx:id="movieTitleField" promptText="Movie title"
+                    <Label text="Movie ID:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="movieIdField" promptText="e.g. 1"
                                GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-                    <Label text="Genre:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                    <TextField fx:id="movieGenreField" promptText="e.g. Action, Drama"
+                    <Label text="Title:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="titleField" promptText="Movie title"
                                GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-                    <Label text="Duration (m):" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                    <TextField fx:id="movieDurationField" promptText="e.g. 125"
+                    <Label text="Genre:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <TextField fx:id="genreField" promptText="e.g. Action, Drama"
                                GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-                    <Label text="Rating:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                    <TextField fx:id="movieRatingField" promptText="e.g. PG-13"
+                    <Label text="Duration (m):" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                    <TextField fx:id="durationField" promptText="e.g. 125"
                                GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                    <Label text="Rating:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                    <TextField fx:id="ratingField" promptText="e.g. PG-13"
+                               GridPane.rowIndex="4" GridPane.columnIndex="1"/>
                 </GridPane>
 
                 <HBox spacing="8">
                     <Button text="Add" onAction="#handleAddMovie"/>
-                    <Button text="Modify" onAction="#handleUpdateMovie"/>
+                    <Button text="Modify" onAction="#handleModifyMovie"/>
                     <Button text="Delete" onAction="#handleDeleteMovie"/>
-                    <Button text="Clear" onAction="#handleClearForm"/>
+                    <Button text="Clear" onAction="#handleClearMovieForm"/>
                 </HBox>
-
-                <Label fx:id="statusLabel" text="" wrapText="true" style="-fx-text-fill: #2e7d32;"/>
-                <Label fx:id="errorLabel" text="" wrapText="true" style="-fx-text-fill: #c62828;"/>
             </VBox>
         </HBox>
     </center>

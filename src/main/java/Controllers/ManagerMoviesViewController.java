@@ -3,7 +3,11 @@ package Controllers;
 import Model.Movie;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ListView;
@@ -16,7 +20,6 @@ import java.util.Objects;
  * Supports viewing movies and their genres as well as adding, updating, and deleting movies.
  * @author Aya
  */
-
 public class ManagerMoviesViewController {
 
     @FXML
@@ -39,9 +42,6 @@ public class ManagerMoviesViewController {
 
     private final ObservableList<Movie> movies = FXCollections.observableArrayList();
 
-    /**
-     * Initializes the movie list view and binds selection changes to the form fields.
-     */
     @FXML
     public void initialize() {
         if (movieListView != null) {
@@ -52,18 +52,10 @@ public class ManagerMoviesViewController {
         }
     }
 
-    /**
-     * Returns the backing observable list of movies so other manager views can read it.
-     *
-     * @return observable list of movies
-     */
     public ObservableList<Movie> getMovies() {
         return movies;
     }
 
-    /**
-     * Refreshes the displayed list of movies and their genres.
-     */
     @FXML
     public void handleRefreshMovies() {
         if (movieListView != null) {
@@ -71,9 +63,6 @@ public class ManagerMoviesViewController {
         }
     }
 
-    /**
-     * Validates inputs and adds a new {@link Movie}.
-     */
     @FXML
     public void handleAddMovie() {
         try {
@@ -101,9 +90,6 @@ public class ManagerMoviesViewController {
         }
     }
 
-    /**
-     * Updates the selected {@link Movie} with validated form values.
-     */
     @FXML
     public void handleModifyMovie() {
         Movie selected = getSelectedMovie();
@@ -136,9 +122,6 @@ public class ManagerMoviesViewController {
         }
     }
 
-    /**
-     * Deletes the selected {@link Movie} after confirmation.
-     */
     @FXML
     public void handleDeleteMovie() {
         Movie selected = getSelectedMovie();
@@ -163,12 +146,25 @@ public class ManagerMoviesViewController {
         });
     }
 
-    /**
-     * Clears all input fields and resets the list selection.
-     */
     @FXML
     public void handleClearMovieForm() {
         clearForm();
+    }
+
+    /**
+     * Returns to the manager menu.
+     */
+    @FXML
+    private void handleBack(ActionEvent event) {
+        try {
+            Parent root = FXMLLoader.load(
+                    getClass().getResource("/com/example/grandviewmovietheatre/manager-menu-view.fxml"));
+            ((Node) event.getSource()).getScene().setRoot(root);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Navigation Error",
+                    "Could not return to menu: " + ex.getMessage());
+        }
     }
 
     private Movie getSelectedMovie() {

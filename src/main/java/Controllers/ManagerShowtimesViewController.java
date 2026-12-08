@@ -6,7 +6,11 @@ import Model.Showtime;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
@@ -58,9 +62,6 @@ public class ManagerShowtimesViewController {
                     && !showtime.getShowDateTime().isBefore(LocalDateTime.now())
     );
 
-    /**
-     * Initializes controls, room list display, upcoming showtimes filter, and selection binding.
-     */
     @FXML
     public void initialize() {
         if (movieComboBox != null) {
@@ -80,13 +81,6 @@ public class ManagerShowtimesViewController {
         }
     }
 
-    /**
-     * Loads available movies and screening rooms for scheduling.
-     *
-     * @param availableMovies list of movies
-     * @param availableRooms  list of screening rooms
-     * @throws IllegalArgumentException if either list is null
-     */
     public void loadCatalog(List<Movie> availableMovies, List<ScreeningRoom> availableRooms) {
         if (availableMovies == null || availableRooms == null) {
             throw new IllegalArgumentException("Movie and screening room lists cannot be null.");
@@ -98,9 +92,6 @@ public class ManagerShowtimesViewController {
         }
     }
 
-    /**
-     * Refreshes the upcoming showtimes list against the current date and time.
-     */
     @FXML
     public void handleRefreshUpcomingShowtimes() {
         upcomingShowtimes.setPredicate(
@@ -112,9 +103,6 @@ public class ManagerShowtimesViewController {
         }
     }
 
-    /**
-     * Validates inputs and schedules a new {@link Showtime}.
-     */
     @FXML
     public void handleAddShowtime() {
         try {
@@ -145,11 +133,8 @@ public class ManagerShowtimesViewController {
         }
     }
 
-    /**
-     * Updates the selected {@link Showtime} (movie, screening room, and date/time).
-     */
     @FXML
-    public void handleModifyShowtime() {
+    public void handleUpdateShowtime() {
         Showtime selected = getSelectedShowtime();
         if (selected == null) {
             showAlert(Alert.AlertType.WARNING, "No Showtime Selected",
@@ -176,9 +161,6 @@ public class ManagerShowtimesViewController {
         }
     }
 
-    /**
-     * Deletes the selected {@link Showtime} after confirmation.
-     */
     @FXML
     public void handleDeleteShowtime() {
         Showtime selected = getSelectedShowtime();
@@ -203,12 +185,25 @@ public class ManagerShowtimesViewController {
         });
     }
 
+    @FXML
+    public void handleClearForm() {
+        clearForm();
+    }
+
     /**
-     * Clears showtime form fields and resets selection.
+     * Returns to the manager menu.
      */
     @FXML
-    public void handleClearShowtimeForm() {
-        clearForm();
+    private void handleBack(ActionEvent event) {
+        try {
+            Parent root = FXMLLoader.load(
+                    getClass().getResource("/com/example/grandviewmovietheatre/manager-menu-view.fxml"));
+            ((Node) event.getSource()).getScene().setRoot(root);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Navigation Error",
+                    "Could not return to menu: " + ex.getMessage());
+        }
     }
 
     private Showtime getSelectedShowtime() {

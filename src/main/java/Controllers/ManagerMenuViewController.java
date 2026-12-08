@@ -3,12 +3,12 @@ package Controllers;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
-import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -16,55 +16,38 @@ import java.net.URL;
 import java.util.Objects;
 
 /**
- * JavaFX controller for the main manager navigation menu in the Grand View Movie Theatre (GVMT)
- * system. Coordinates switching between manager views and handles navigation or resource
- * loading exceptions cleanly.
+ * Controller for the Grand View Movie Theatre manager dashboard menu.
+ * Handles switching between manager management views and logging out.
  */
 public class ManagerMenuViewController {
 
-    @FXML
-    private Pane contentArea;
+    private static final String BASE_PATH = "/com/example/grandviewmovietheatre/";
 
     @FXML
-    private Label statusLabel;
+    private Label errorLabel;
 
-    /**
-     * Initializes the manager menu view and sets the default status message.
-     */
     @FXML
     public void initialize() {
-        updateStatus("Ready — select a manager section.");
+        clearError();
     }
 
-    /**
-     * Opens the movie management view (list movies with genres, add, modify, delete).
-     */
     @FXML
-    public void handleOpenMoviesView() {
-        loadView("/View/manager-movies-view.fxml", "Movies & Genres");
+    public void handleOpenMovies(ActionEvent event) {
+        loadView(event, BASE_PATH + "manager-movies-view.fxml");
     }
 
-    /**
-     * Opens the screening room display view.
-     */
     @FXML
-    public void handleOpenRoomsView() {
-        loadView("/View/manager-rooms-view.fxml", "Screening Rooms");
+    public void handleOpenRooms(ActionEvent event) {
+        loadView(event, BASE_PATH + "manager-rooms-view.fxml");
     }
 
-    /**
-     * Opens the upcoming showtimes and showtime scheduling view.
-     */
     @FXML
-    public void handleOpenShowtimesView() {
-        loadView("/View/manager-showtimes-view.fxml", "Upcoming Showtimes");
+    public void handleOpenShowtimes(ActionEvent event) {
+        loadView(event, BASE_PATH + "manager-showtimes-view.fxml");
     }
 
-    /**
-     * Logs out of the manager session and returns to the login screen after confirmation.
-     */
     @FXML
-    public void handleLogout() {
+    public void handleLogout(ActionEvent event) {
         Alert confirm = new Alert(
                 Alert.AlertType.CONFIRMATION,
                 "Log out of the manager session and return to login?",
@@ -74,21 +57,19 @@ public class ManagerMenuViewController {
         confirm.setHeaderText("Confirm Logout");
         confirm.showAndWait().ifPresent(choice -> {
             if (choice == ButtonType.YES) {
-                openLoginWindow("/View/login-view.fxml");
+                loadView(event, BASE_PATH + "login-view.fxml");
             }
         });
     }
 
-    /**
-     * Loads an FXML view into {@code contentArea} if present, or opens it in the current stage.
-     *
-     * @param fxmlPath    classpath path to the FXML resource
-     * @param sectionName display label for status updates
-     * @throws IllegalArgumentException if {@code fxmlPath} is null or blank
-     */
-    public void loadView(String fxmlPath, String sectionName) {
+    public void loadView(String fxmlPath) {
+        loadView(null, fxmlPath);
+    }
+
+    public void loadView(ActionEvent event, String fxmlPath) {
         if (fxmlPath == null || fxmlPath.isBlank()) {
-            throw new IllegalArgumentException("FXML path cannot be null or blank.");
+            showError("FXML path cannot be null or blank.");
+            return;
         }
 
         try {
@@ -98,68 +79,45 @@ public class ManagerMenuViewController {
             }
 
             FXMLLoader loader = new FXMLLoader(resource);
-            Parent view = loader.load();
+            Parent root = loader.load();
 
-            if (contentArea != null) {
-                contentArea.getChildren().setAll(view);
-            } else if (statusLabel != null && statusLabel.getScene() != null) {
-                Stage stage = (Stage) statusLabel.getScene().getWindow();
-                stage.setScene(new Scene(view));
+            Stage stage = resolveStage(event);
+            if (stage == null) {
+                throw new IllegalStateException("Could not find the active window.");
             }
 
-            updateStatus("Active view: " + Objects.toString(sectionName, fxmlPath));
-        } catch (IOException ex) {
-            showAlert(Alert.AlertType.ERROR, "View Load Error",
-                    "Failed to load view \"" + fxmlPath + "\": " + ex.getMessage());
-        } catch (IllegalArgumentException | IllegalStateException ex) {
-            showAlert(Alert.AlertType.ERROR, "Navigation Error", ex.getMessage());
-        }
-    }
-
-    private void openLoginWindow(String loginFxmlPath) {
-        try {
-            URL resource = getClass().getResource(loginFxmlPath);
-            if (resource == null) {
-                throw new IllegalStateException("Login FXML resource not found: " + loginFxmlPath);
+            clearError();
+            Scene currentScene = stage.getScene();
+            if (currentScene != null) {
+                stage.setScene(new Scene(root, currentScene.getWidth(), currentScene.getHeight()));
+            } else {
+                stage.setScene(new Scene(root));
             }
-
-            Parent loginRoot = FXMLLoader.load(resource);
-            if (statusLabel != null && statusLabel.getScene() != null) {
-                Stage stage = (Stage) statusLabel.getScene().getWindow();
-                stage.setScene(new Scene(loginRoot));
-                stage.setTitle("Grand View Movie Theatre - Login");
-            }
+            stage.show();
         } catch (IOException | IllegalStateException ex) {
-            showAlert(Alert.AlertType.ERROR, "Logout Error", ex.getMessage());
+            showError("Failed to open view \"" + fxmlPath + "\": " + ex.getMessage());
         }
     }
 
-    private void updateStatus(String text) {
-        if (statusLabel != null) {
-            statusLabel.setText(text);
+    private Stage resolveStage(ActionEvent event) {
+        if (event != null && event.getSource() instanceof Node node && node.getScene() != null) {
+            return (Stage) node.getScene().getWindow();
+        }
+        if (errorLabel != null && errorLabel.getScene() != null) {
+            return (Stage) errorLabel.getScene().getWindow();
+        }
+        return null;
+    }
+
+    private void showError(String message) {
+        if (errorLabel != null) {
+            errorLabel.setText(Objects.toString(message, "Unable to open view."));
         }
     }
 
-    private void showAlert(Alert.AlertType type, String title, String message) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(Objects.toString(message, "An unexpected error occurred."));
-        alert.showAndWait();
-    }
-
-    @FXML
-    public void handleOpenMovies(ActionEvent event) {
-        loadView("/com/example/grandviewmovietheatre/manager-movies-view.fxml", "Movies & Genres");
-    }
-
-    @FXML
-    public void handleOpenRooms(ActionEvent event) {
-        loadView("/com/example/grandviewmovietheatre/manager-rooms-view.fxml", "Screening Rooms");
-    }
-
-    @FXML
-    public void handleOpenShowtimes(ActionEvent event) {
-        loadView("/com/example/grandviewmovietheatre/manager-showtimes-view.fxml", "Upcoming Showtimes");
+    private void clearError() {
+        if (errorLabel != null) {
+            errorLabel.setText("");
+        }
     }
 }
