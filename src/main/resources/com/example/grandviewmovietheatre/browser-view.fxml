@@ -34,7 +34,18 @@
 
             <ListView fx:id="movieListView" prefHeight="450" prefWidth="550" VBox.vgrow="ALWAYS" />
 
-            <Button fx:id="selectButton" maxWidth="Infinity" onAction="#handleSelect" prefHeight="60" styleClass="create-button" text="Select" />
+            <Button fx:id="selectButton"
+                    maxWidth="Infinity"
+                    prefHeight="60"
+                    styleClass="create-button"
+                    text="Select" />
+
+            <Button fx:id="logoutButton"
+                    maxWidth="Infinity"
+                    onAction="#handleLogout"
+                    prefHeight="50"
+                    styleClass="create-button"
+                    text="Log Out" />
 
         </VBox>
 

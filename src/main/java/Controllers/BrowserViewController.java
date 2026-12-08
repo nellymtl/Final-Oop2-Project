@@ -6,6 +6,12 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import Model.Movie;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.stage.Stage;
+import java.io.IOException;
 
 
 public class BrowserViewController {
@@ -33,6 +39,37 @@ public class BrowserViewController {
         movieListView.setItems(movieTitles);
 
 
+    }
+    // Handles logging out and returning to the login page.
+    @FXML
+    private void handleLogout() {
+        try {
+            // Loads the login screen.
+            Parent root = FXMLLoader.load(
+                    getClass().getResource("/com/example/grandviewmovietheatre/login-view.fxml")
+            );
+
+            // Gets the current application window.
+            Stage stage = (Stage) movieListView.getScene().getWindow();
+
+            // Changes the current screen to the login screen.
+            stage.setScene(new Scene(root));
+
+            // Displays the login screen.
+            stage.show();
+
+        } catch (IOException e) {
+
+            // Prints the error if the login screen cannot be loaded.
+            e.printStackTrace();
+
+            // Displays an error message if logout fails.
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("Logout Failed");
+            alert.setContentText("Could not return to the login page.");
+            alert.showAndWait();
+        }
     }
 
 
