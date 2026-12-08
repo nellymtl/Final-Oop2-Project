@@ -12,6 +12,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ListCell;
 
 import java.util.Objects;
 
@@ -47,9 +48,31 @@ public class ManagerMoviesViewController {
     public void initialize() {
         if (movieListView != null) {
             movieListView.setItems(movies);
+            movieListView.setCellFactory(listView -> new ListCell<>() {
+                @Override
+                protected void updateItem(Movie movie, boolean empty) {
+                    super.updateItem(movie, empty);
+                    if (empty || movie == null) {
+                        setText(null);
+                    } else {
+                        setText(movie.getTitle());
+                    }
+                }
+            });
             movieListView.getSelectionModel().selectedItemProperty().addListener(
                     (obs, oldMovie, selectedMovie) -> populateForm(selectedMovie)
             );
+            if (movies.isEmpty()) {
+                movies.addAll(
+                        new Movie(1, "Dune: Part Two", "Sci-Fi", 166, "PG-13"),
+                        new Movie(2, "Past Lives", "Drama", 106, "PG"),
+                        new Movie(3, "Scared to Commit", "Thriller", 118, "PG-13"),
+                        new Movie(4, "The unfixed error in java", "Horror", 104, "PG-13"),
+                        new Movie(5, "The last Program", "Sci-Fi", 132, "PG-13"),
+                        new Movie(6, "Last night submissions", "Drama", 98, "PG"),
+                        new Movie(7, "Why CST?", "Documentary", 95, "G")
+                );
+            }
         }
     }
 
