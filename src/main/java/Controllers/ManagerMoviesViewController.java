@@ -40,7 +40,8 @@ public class ManagerMoviesViewController {
     @FXML
     private ListView<Movie> movieListView;
 
-    private final static ObservableList<Movie> movies = FXCollections.observableArrayList();
+    private static final ObservableList<Movie> movies = FXCollections.observableArrayList();
+
 
     @FXML
     public void initialize() {
@@ -50,6 +51,10 @@ public class ManagerMoviesViewController {
                     (obs, oldMovie, selectedMovie) -> populateForm(selectedMovie)
             );
         }
+    }
+
+    public ObservableList<Movie> getMovies() {
+        return movies;
     }
 
     public static ObservableList<Movie> getSharedMovies() {
