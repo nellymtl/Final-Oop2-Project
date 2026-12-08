@@ -18,7 +18,7 @@ import java.util.Objects;
  */
 public class Launcher extends Application {
 
-    private static final String LOGIN_VIEW_PATH = " ";
+    private static final String LOGIN_VIEW_PATH = "/com/example/grandviewmovietheatre/login-view.fxml";
     private static final String WINDOW_TITLE = "Grand View Movie Theatre - Login";
     private static final double DEFAULT_WIDTH = 800.0;
     private static final double DEFAULT_HEIGHT = 600.0;
