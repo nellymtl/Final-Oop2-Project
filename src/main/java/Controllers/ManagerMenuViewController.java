@@ -148,18 +148,18 @@ public class ManagerMenuViewController {
         alert.showAndWait();
     }
 
+    @FXML
     public void handleOpenMovies(ActionEvent event) {
-
+        loadView("/com/example/grandviewmovietheatre/manager-movies-view.fxml", "Movies & Genres");
     }
 
+    @FXML
     public void handleOpenRooms(ActionEvent event) {
-
+        loadView("/com/example/grandviewmovietheatre/manager-rooms-view.fxml", "Screening Rooms");
     }
 
+    @FXML
     public void handleOpenShowtimes(ActionEvent event) {
-    }
-
-    public void handleOpenSales(ActionEvent event) {
-
+        loadView("/com/example/grandviewmovietheatre/manager-showtimes-view.fxml", "Upcoming Showtimes");
     }
 }

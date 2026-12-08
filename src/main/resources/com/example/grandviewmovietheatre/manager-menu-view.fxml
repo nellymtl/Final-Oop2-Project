@@ -41,8 +41,6 @@
                     onAction="#handleOpenRooms"/>
             <Button fx:id="showtimesButton" text="Manage Showtimes" prefWidth="260" prefHeight="38"
                     onAction="#handleOpenShowtimes"/>
-            <Button fx:id="salesButton" text="Consult Tickets Sold" prefWidth="260" prefHeight="38"
-                    onAction="#handleOpenSales"/>
 
             <Label fx:id="errorLabel" text="" wrapText="true" style="-fx-text-fill: #c62828;"/>
         </VBox>
