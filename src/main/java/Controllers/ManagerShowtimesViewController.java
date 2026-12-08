@@ -15,8 +15,10 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.util.StringConverter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -53,7 +55,7 @@ public class ManagerShowtimesViewController {
     @FXML
     private ListView<Showtime> upcomingShowtimeListView;
 
-    private final ObservableList<Movie> movies = FXCollections.observableArrayList();
+    private final ObservableList<Movie> movies = ManagerMoviesViewController.getSharedMovies();
     private final ObservableList<ScreeningRoom> screeningRooms = FXCollections.observableArrayList();
     private final ObservableList<Showtime> allShowtimes = FXCollections.observableArrayList();
     private final FilteredList<Showtime> upcomingShowtimes = new FilteredList<>(
@@ -64,6 +66,8 @@ public class ManagerShowtimesViewController {
 
     @FXML
     public void initialize() {
+        configureMovieComboBox();
+
         if (movieComboBox != null) {
             movieComboBox.setItems(movies);
         }
@@ -79,6 +83,45 @@ public class ManagerShowtimesViewController {
                     (obs, oldShowtime, selectedShowtime) -> populateForm(selectedShowtime)
             );
         }
+    }
+
+    private void configureMovieComboBox() {
+        if (movieComboBox == null) {
+            return;
+        }
+        StringConverter<Movie> movieConverter = new StringConverter<>() {
+            @Override
+            public String toString(Movie movie) {
+                return (movie == null) ? "" : movie.getTitle();
+            }
+
+            @Override
+            public Movie fromString(String string) {
+                if (string == null || string.isBlank()) {
+                    return null;
+                }
+                return movies.stream()
+                        .filter(m -> m.getTitle().equalsIgnoreCase(string.trim()))
+                        .findFirst()
+                        .orElse(null);
+            }
+        };
+
+        movieComboBox.setConverter(movieConverter);
+        movieComboBox.setCellFactory(listView -> new ListCell<>() {
+            @Override
+            protected void updateItem(Movie movie, boolean empty) {
+                super.updateItem(movie, empty);
+                setText((empty || movie == null) ? null : movie.getTitle());
+            }
+        });
+        movieComboBox.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(Movie movie, boolean empty) {
+                super.updateItem(movie, empty);
+                setText((empty || movie == null) ? null : movie.getTitle());
+            }
+        });
     }
 
     public void loadCatalog(List<Movie> availableMovies, List<ScreeningRoom> availableRooms) {
