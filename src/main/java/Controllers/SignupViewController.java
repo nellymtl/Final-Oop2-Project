@@ -1,7 +1,6 @@
 package Controllers;
 
 import Model.Customer;
-import java.util.ArrayList;
 import java.io.IOException;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -12,7 +11,7 @@ import javafx.scene.control.Hyperlink;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-import Controllers.LoginViewController;
+
 
 /**
  * Controls the Sign-Up view.
@@ -25,19 +24,19 @@ public class SignupViewController {
 
 
 
-    /** Customer name field. */
+    // Connects the customer name field from the FXML file.
     @FXML
     private TextField nameField;
 
-    /** Customer email field. */
+    // Connects the customer email field from the FXML file.
     @FXML
     private TextField emailField;
 
-    /** Customer password field. */
+    // Connects the customer password field from the FXML file.
     @FXML
     private PasswordField passwordField;
 
-    /** Login link. */
+    // Connects the login hyperlink from the FXML file
     @FXML
     private Hyperlink loginLink;
 
@@ -47,6 +46,7 @@ public class SignupViewController {
     @FXML
     private void createAccount() {
 
+        // Gets the information entered by the customer.
         String username = nameField.getText().trim();
         String email = emailField.getText().trim();
         String password = passwordField.getText();
@@ -54,6 +54,7 @@ public class SignupViewController {
         // Check for empty fields
         if (username.isEmpty() || email.isEmpty() || password.isEmpty()) {
 
+            // Displays an error message if information is missing.
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Error");
             alert.setHeaderText(null);
@@ -68,6 +69,7 @@ public class SignupViewController {
 
             if (customer.getEmail().equalsIgnoreCase(email)) {
 
+                // Displays an error if the email already exists
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setTitle("Error");
                 alert.setHeaderText(null);
@@ -78,50 +80,45 @@ public class SignupViewController {
             }
         }
 
-        // Create customer
+        // Creates a new customer using the entered information.
         Customer customer = new Customer(username, email, password);
+
+        // Adds the new customer to the shared customer list
         LoginViewController.getCustomers().add(customer);
 
-
+        // Displays a success message after creating the account.
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Success");
         alert.setHeaderText(null);
         alert.setContentText("Account created successfully.");
         alert.showAndWait();
 
-        // Clear fields
+        // Clears all fields after the account is created.
         nameField.clear();
         emailField.clear();
         passwordField.clear();
     }
 
-    /**
-     * Returns to the login page.
-     */
+    // Handles navigation back to the login page.
     @FXML
-    private void goToLogin() {
-        try {
+    private void goToLogin() throws IOException{
+
+            // Loads the login screen FXML file.
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource(
                             "/com/example/grandviewmovietheatre/login-view.fxml"
                     )
             );
 
+            // Loads the login screen.
             Parent root = loader.load();
 
+            // Gets the current application window.
             Stage stage = (Stage) loginLink.getScene().getWindow();
 
+            // Changes the current screen to the login page.
             stage.setScene(new Scene(root));
             stage.show();
 
-        } catch (IOException e) {
-            e.printStackTrace();
-
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Navigation Error");
-            alert.setHeaderText(null);
-            alert.setContentText("Could not open the login page.");
-            alert.showAndWait();
         }
     }
-}
