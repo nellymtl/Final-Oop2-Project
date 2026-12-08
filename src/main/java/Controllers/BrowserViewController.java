@@ -10,6 +10,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;
+import Model.Movie;
 
 import java.io.IOException;
 
@@ -39,15 +40,16 @@ public class BrowserViewController {
 
     /** Replace this with titles from your database / file / movie manager class. */
     private void Movie() {
-        movieTitles.addAll(
-                "Github pt2",
-                "Scared to Commit",
-                "The unfixed error in java",
-                "The last Program",
-                "Last night submissions",
-                "Why CST?"
 
-        );
+        // Get the movies added by the manager.
+        ObservableList<Movie> managerMovies =
+                ManagerMoviesViewController.getSharedMovies();
+
+        movieTitles.clear();
+
+        for (Movie movie : managerMovies) {
+            movieTitles.add(movie.getTitle());
+        }
     }
 
     @FXML
