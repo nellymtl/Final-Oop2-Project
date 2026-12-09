@@ -13,49 +13,50 @@ import java.util.Objects;
 
 /**
  * Entry point for the Grand View Movie Theatre (GVMT) JavaFX application.
- * Loads {@code login-view.fxml} on startup and handles resource or initialization
- * exceptions cleanly.
+ * Loads the initial login view on startup and handles initialization or FXML
+ * loading errors without crashing the application.
  */
 public class Launcher extends Application {
 
-    private static final String LOGIN_FXML_PATH = "/com/example/grandviewmovietheatre/login-view.fxml";
+    private static final String LOGIN_VIEW_PATH = "/com/example/grandviewmovietheatre/login-view.fxml";
     private static final String WINDOW_TITLE = "Grand View Movie Theatre - Login";
-    private static final double SCENE_WIDTH = 800.0;
-    private static final double SCENE_HEIGHT = 600.0;
+    private static final double DEFAULT_WIDTH = 800.0;
+    private static final double DEFAULT_HEIGHT = 600.0;
 
     /**
-     * Starts the primary stage and displays the login view.
+     * Starts the primary JavaFX stage and displays the login view.
      *
-     * @param primaryStage primary application window
+     * @param primaryStage primary application window provided by the JavaFX runtime
      */
     @Override
     public void start(Stage primaryStage) {
         if (primaryStage == null) {
-            showStartupError("Primary stage is not available.");
+            showStartupError("Primary window is not available.");
             return;
         }
 
         try {
-            URL fxmlUrl = getClass().getResource(LOGIN_FXML_PATH);
-            if (fxmlUrl == null) {
-                throw new IllegalStateException("Login FXML not found at: " + LOGIN_FXML_PATH);
+            URL fxmlLocation = getClass().getResource(LOGIN_VIEW_PATH);
+            if (fxmlLocation == null) {
+                throw new IllegalStateException("Login FXML file not found at: " + LOGIN_VIEW_PATH);
             }
 
-            FXMLLoader loader = new FXMLLoader(fxmlUrl);
+            FXMLLoader loader = new FXMLLoader(fxmlLocation);
             Parent root = loader.load();
 
+            Scene scene = new Scene(root, DEFAULT_WIDTH, DEFAULT_HEIGHT);
             primaryStage.setTitle(WINDOW_TITLE);
-            primaryStage.setScene(new Scene(root, SCENE_WIDTH, SCENE_HEIGHT));
+            primaryStage.setScene(scene);
             primaryStage.show();
         } catch (IOException ex) {
-            showStartupError("Failed to load login view: " + ex.getMessage());
+            showStartupError("Failed to load the login screen: " + ex.getMessage());
         } catch (IllegalStateException | IllegalArgumentException ex) {
-            showStartupError("Startup configuration error: " + ex.getMessage());
+            showStartupError("Application startup configuration error: " + ex.getMessage());
         }
     }
 
     /**
-     * Launches the GVMT JavaFX application.
+     * Launches the JavaFX application.
      *
      * @param args command-line arguments
      */
@@ -67,7 +68,7 @@ public class Launcher extends Application {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Startup Error");
         alert.setHeaderText("Unable to start Grand View Movie Theatre");
-        alert.setContentText(Objects.toString(message, "An unexpected error occurred."));
+        alert.setContentText(Objects.toString(message, "An unexpected error occurred during startup."));
         alert.showAndWait();
     }
 }

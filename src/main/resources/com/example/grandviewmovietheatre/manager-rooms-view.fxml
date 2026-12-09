@@ -61,12 +61,7 @@
                                GridPane.rowIndex="1" GridPane.columnIndex="1"/>
                 </GridPane>
 
-                <HBox spacing="8">
-                    <Button text="Add" onAction="#handleAddRoom"/>
-                    <Button text="Modify" onAction="#handleUpdateRoom"/>
-                    <Button text="Delete" onAction="#handleDeleteRoom"/>
-                    <Button text="Clear" onAction="#handleClearForm"/>
-                </HBox>
+
 
                 <Label fx:id="statusLabel" text="" wrapText="true" style="-fx-text-fill: #2e7d32;"/>
                 <Label fx:id="errorLabel" text="" wrapText="true" style="-fx-text-fill: #c62828;"/>
