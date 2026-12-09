@@ -31,8 +31,10 @@ import java.util.Objects;
 
 /**
  * Controller for manager showtime operations in the Grand View Movie Theatre (GVMT) system.
- * Supports viewing screening rooms and upcoming showtimes as well as adding, modifying,
+ * Supports viewing screening rooms and showtimes as well as adding, modifying,
  * and deleting showtimes.
+ *
+ * @author Aya
  */
 public class ManagerShowtimesViewController {
 
@@ -78,6 +80,9 @@ public class ManagerShowtimesViewController {
                     && !showtime.getShowDateTime().isBefore(LocalDateTime.now())
     );
 
+    /**
+     * Initializes default data, configures combo boxes and list views, and binds selection listeners.
+     */
     @FXML
     public void initialize() {
         ManagerMoviesViewController.ensureDefaultMovies();
@@ -105,6 +110,9 @@ public class ManagerShowtimesViewController {
         }
     }
 
+    /**
+     * Populates default screening rooms when the room list is empty.
+     */
     private void ensureDefaultRooms() {
         if (screeningRooms.isEmpty()) {
             screeningRooms.addAll(
@@ -115,6 +123,9 @@ public class ManagerShowtimesViewController {
         }
     }
 
+    /**
+     * Populates sample past and upcoming showtimes when the showtime list is empty.
+     */
     private void ensureDefaultShowtimes() {
         if (allShowtimes.isEmpty() && !movies.isEmpty() && !screeningRooms.isEmpty()) {
             Movie firstMovie = movies.get(0);
@@ -132,6 +143,9 @@ public class ManagerShowtimesViewController {
         }
     }
 
+    /**
+     * Configures string conversion and cell rendering for the movie combo box.
+     */
     private void configureMovieComboBox() {
         if (showtimeMovieCombo == null) {
             return;
@@ -172,6 +186,9 @@ public class ManagerShowtimesViewController {
         });
     }
 
+    /**
+     * Configures string conversion and cell rendering for the screening room combo box.
+     */
     private void configureRoomComboBox() {
         if (showtimeRoomCombo == null) {
             return;
@@ -212,6 +229,9 @@ public class ManagerShowtimesViewController {
         });
     }
 
+    /**
+     * Configures how {@link Showtime} items are formatted inside {@code showtimeListView}.
+     */
     private void configureShowtimeListView() {
         if (showtimeListView == null) {
             return;
@@ -235,6 +255,13 @@ public class ManagerShowtimesViewController {
         });
     }
 
+    /**
+     * Loads external movie and screening room lists into this controller.
+     *
+     * @param availableMovies list of available movies
+     * @param availableRooms  list of available screening rooms
+     * @throws IllegalArgumentException if either list is {@code null}
+     */
     public void loadCatalog(List<Movie> availableMovies, List<ScreeningRoom> availableRooms) {
         if (availableMovies == null || availableRooms == null) {
             throw new IllegalArgumentException("Movie and screening room lists cannot be null.");
@@ -246,6 +273,9 @@ public class ManagerShowtimesViewController {
         }
     }
 
+    /**
+     * Refreshes the upcoming showtimes filter predicate and updates the list view.
+     */
     @FXML
     public void handleRefreshUpcomingShowtimes() {
         upcomingShowtimes.setPredicate(
@@ -257,6 +287,9 @@ public class ManagerShowtimesViewController {
         }
     }
 
+    /**
+     * Validates input fields and adds a new {@link Showtime} to the list.
+     */
     @FXML
     public void handleAddShowtime() {
         try {
@@ -290,6 +323,9 @@ public class ManagerShowtimesViewController {
         }
     }
 
+    /**
+     * Updates the currently selected {@link Showtime} using values from the form.
+     */
     @FXML
     public void handleUpdateShowtime() {
         Showtime selected = getSelectedShowtime();
@@ -321,6 +357,9 @@ public class ManagerShowtimesViewController {
         }
     }
 
+    /**
+     * Prompts for confirmation and deletes the currently selected {@link Showtime}.
+     */
     @FXML
     public void handleDeleteShowtime() {
         Showtime selected = getSelectedShowtime();
@@ -346,6 +385,9 @@ public class ManagerShowtimesViewController {
         });
     }
 
+    /**
+     * Clears the showtime form fields and selection.
+     */
     @FXML
     public void handleClearForm() {
         clearForm();
@@ -353,6 +395,8 @@ public class ManagerShowtimesViewController {
 
     /**
      * Returns to the manager menu.
+     *
+     * @param event action event triggered by the back control
      */
     @FXML
     private void handleBack(ActionEvent event) {

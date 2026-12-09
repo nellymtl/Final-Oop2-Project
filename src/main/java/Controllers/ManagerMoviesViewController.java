@@ -10,15 +10,16 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.ListCell;
 
 import java.util.Objects;
 
 /**
  * Controller for manager movie operations in the Grand View Movie Theatre (GVMT) system.
  * Supports viewing movies and their genres as well as adding, updating, and deleting movies.
+ *
  * @author Aya
  */
 public class ManagerMoviesViewController {
@@ -43,7 +44,10 @@ public class ManagerMoviesViewController {
 
     private static final ObservableList<Movie> movies = FXCollections.observableArrayList();
 
-
+    /**
+     * Initializes default movies, configures movie title rendering in the list view,
+     * and binds selection changes to the form fields.
+     */
     @FXML
     public void initialize() {
         ensureDefaultMovies();
@@ -66,6 +70,9 @@ public class ManagerMoviesViewController {
         }
     }
 
+    /**
+     * Populates default sample movies when the shared movie list is empty.
+     */
     public static void ensureDefaultMovies() {
         if (movies.isEmpty()) {
             movies.addAll(
@@ -80,16 +87,29 @@ public class ManagerMoviesViewController {
         }
     }
 
+    /**
+     * Returns the movie list after ensuring default entries are loaded.
+     *
+     * @return observable list of {@link Movie} objects
+     */
     public ObservableList<Movie> getMovies() {
         ensureDefaultMovies();
         return movies;
     }
 
+    /**
+     * Returns the shared movie catalog across manager controllers.
+     *
+     * @return shared observable list of {@link Movie} objects
+     */
     public static ObservableList<Movie> getSharedMovies() {
         ensureDefaultMovies();
         return movies;
     }
 
+    /**
+     * Refreshes the movie list view display.
+     */
     @FXML
     public void handleRefreshMovies() {
         if (movieListView != null) {
@@ -97,6 +117,9 @@ public class ManagerMoviesViewController {
         }
     }
 
+    /**
+     * Validates form inputs and adds a new {@link Movie} to the catalog.
+     */
     @FXML
     public void handleAddMovie() {
         try {
@@ -124,6 +147,9 @@ public class ManagerMoviesViewController {
         }
     }
 
+    /**
+     * Updates the currently selected {@link Movie} using values from the form fields.
+     */
     @FXML
     public void handleModifyMovie() {
         Movie selected = getSelectedMovie();
@@ -156,6 +182,9 @@ public class ManagerMoviesViewController {
         }
     }
 
+    /**
+     * Prompts for confirmation and removes the currently selected {@link Movie}.
+     */
     @FXML
     public void handleDeleteMovie() {
         Movie selected = getSelectedMovie();
@@ -180,6 +209,9 @@ public class ManagerMoviesViewController {
         });
     }
 
+    /**
+     * Clears the movie form fields and list selection.
+     */
     @FXML
     public void handleClearMovieForm() {
         clearForm();
@@ -187,6 +219,8 @@ public class ManagerMoviesViewController {
 
     /**
      * Returns to the manager menu.
+     *
+     * @param event action event triggered by the back control
      */
     @FXML
     private void handleBack(ActionEvent event) {

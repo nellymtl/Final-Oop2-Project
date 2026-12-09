@@ -18,6 +18,8 @@ import java.util.Objects;
 /**
  * Controller for the Grand View Movie Theatre manager dashboard menu.
  * Handles switching between manager management views and logging out.
+ *
+ * @author Aya
  */
 public class ManagerMenuViewController {
 
@@ -26,26 +28,49 @@ public class ManagerMenuViewController {
     @FXML
     private Label errorLabel;
 
+    /**
+     * Clears any previous error message when the manager menu is initialized.
+     */
     @FXML
     public void initialize() {
         clearError();
     }
 
+    /**
+     * Opens the movie management view.
+     *
+     * @param event action event that triggered navigation
+     */
     @FXML
     public void handleOpenMovies(ActionEvent event) {
         loadView(event, BASE_PATH + "manager-movies-view.fxml");
     }
 
+    /**
+     * Opens the screening room management view.
+     *
+     * @param event action event that triggered navigation
+     */
     @FXML
     public void handleOpenRooms(ActionEvent event) {
         loadView(event, BASE_PATH + "manager-rooms-view.fxml");
     }
 
+    /**
+     * Opens the showtime management view.
+     *
+     * @param event action event that triggered navigation
+     */
     @FXML
     public void handleOpenShowtimes(ActionEvent event) {
         loadView(event, BASE_PATH + "manager-showtimes-view.fxml");
     }
 
+    /**
+     * Confirms logout with the manager and returns to the login view.
+     *
+     * @param event action event that triggered logout
+     */
     @FXML
     public void handleLogout(ActionEvent event) {
         Alert confirm = new Alert(
@@ -62,10 +87,21 @@ public class ManagerMenuViewController {
         });
     }
 
+    /**
+     * Loads an FXML view onto the current stage without a source event.
+     *
+     * @param fxmlPath resource path to the FXML view
+     */
     public void loadView(String fxmlPath) {
         loadView(null, fxmlPath);
     }
 
+    /**
+     * Loads an FXML view onto the stage resolved from the event or scene.
+     *
+     * @param event    optional action event used to resolve the active stage
+     * @param fxmlPath resource path to the FXML view
+     */
     public void loadView(ActionEvent event, String fxmlPath) {
         if (fxmlPath == null || fxmlPath.isBlank()) {
             showError("FXML path cannot be null or blank.");
