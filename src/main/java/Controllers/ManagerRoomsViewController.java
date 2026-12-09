@@ -10,7 +10,9 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 
 import java.util.List;
 import java.util.Objects;
@@ -25,19 +27,53 @@ public class ManagerRoomsViewController {
     private ListView<ScreeningRoom> roomListView;
 
     @FXML
+    private TextField roomNameField;
+
+    @FXML
+    private TextField roomCapacityField;
+
+    @FXML
     private Label roomDetailsLabel;
+
+    @FXML
+    private Label statusLabel;
+
+    @FXML
+    private Label errorLabel;
 
     private final ObservableList<ScreeningRoom> screeningRooms = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
+        ensureDefaultRooms();
         if (roomListView != null) {
             roomListView.setItems(screeningRooms);
+            roomListView.setCellFactory(listView -> new ListCell<>() {
+                @Override
+                protected void updateItem(ScreeningRoom room, boolean empty) {
+                    super.updateItem(room, empty);
+                    if (empty || room == null) {
+                        setText(null);
+                    } else {
+                        setText(room.getRoomName());
+                    }
+                }
+            });
             roomListView.getSelectionModel().selectedItemProperty().addListener(
                     (obs, oldRoom, selectedRoom) -> updateDetailsLabel(selectedRoom)
             );
         }
         updateDetailsLabel(null);
+    }
+
+    private void ensureDefaultRooms() {
+        if (screeningRooms.isEmpty()) {
+            screeningRooms.addAll(
+                    new ScreeningRoom(1, "Room 1 - Main Hall", 120),
+                    new ScreeningRoom(2, "Room 2 - IMAX", 180),
+                    new ScreeningRoom(3, "Room 3 - VIP Lounge", 60)
+            );
+        }
     }
 
     public void setScreeningRooms(List<ScreeningRoom> rooms) {
@@ -107,14 +143,27 @@ public class ManagerRoomsViewController {
     }
 
     private void updateDetailsLabel(ScreeningRoom room) {
-        if (roomDetailsLabel == null) {
-            return;
-        }
         if (room == null) {
-            roomDetailsLabel.setText("Total rooms: " + screeningRooms.size()
-                    + " | Select a room to view details.");
+            if (roomNameField != null) {
+                roomNameField.clear();
+            }
+            if (roomCapacityField != null) {
+                roomCapacityField.clear();
+            }
+            if (roomDetailsLabel != null) {
+                roomDetailsLabel.setText("Total rooms: " + screeningRooms.size()
+                        + " | Select a room to view details.");
+            }
         } else {
-            roomDetailsLabel.setText(room.getSummary());
+            if (roomNameField != null) {
+                roomNameField.setText(room.getRoomName());
+            }
+            if (roomCapacityField != null) {
+                roomCapacityField.setText(String.valueOf(room.getCapacity()));
+            }
+            if (roomDetailsLabel != null) {
+                roomDetailsLabel.setText(room.getSummary());
+            }
         }
     }
 
@@ -126,19 +175,5 @@ public class ManagerRoomsViewController {
         alert.showAndWait();
     }
 
-    @FXML
-    public void handleAddRoom(ActionEvent event) {
-    }
 
-    @FXML
-    public void handleUpdateRoom(ActionEvent event) {
-    }
-
-    @FXML
-    public void handleDeleteRoom(ActionEvent event) {
-    }
-
-    @FXML
-    public void handleClearForm(ActionEvent event) {
-    }
 }

@@ -15,6 +15,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
@@ -23,6 +24,7 @@ import javafx.util.StringConverter;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Objects;
@@ -34,14 +36,20 @@ import java.util.Objects;
  */
 public class ManagerShowtimesViewController {
 
+    private static final DateTimeFormatter DATE_TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
     @FXML
     private TextField showtimeIdField;
 
     @FXML
-    private ComboBox<Movie> movieComboBox;
+    private ComboBox<Movie> showtimeMovieCombo;
 
     @FXML
-    private ComboBox<ScreeningRoom> roomComboBox;
+    private ComboBox<ScreeningRoom> showtimeRoomCombo;
+
+    @FXML
+    private TextField showtimeDateTimeField;
 
     @FXML
     private DatePicker showDatePicker;
@@ -50,10 +58,16 @@ public class ManagerShowtimesViewController {
     private TextField showTimeField;
 
     @FXML
+    private Label statusLabel;
+
+    @FXML
+    private Label errorLabel;
+
+    @FXML
     private ListView<ScreeningRoom> screeningRoomListView;
 
     @FXML
-    private ListView<Showtime> upcomingShowtimeListView;
+    private ListView<Showtime> showtimeListView;
 
     private final ObservableList<Movie> movies = ManagerMoviesViewController.getSharedMovies();
     private final ObservableList<ScreeningRoom> screeningRooms = FXCollections.observableArrayList();
@@ -66,29 +80,63 @@ public class ManagerShowtimesViewController {
 
     @FXML
     public void initialize() {
-        configureMovieComboBox();
+        ManagerMoviesViewController.ensureDefaultMovies();
+        ensureDefaultRooms();
+        ensureDefaultShowtimes();
 
-        if (movieComboBox != null) {
-            movieComboBox.setItems(movies);
+        configureMovieComboBox();
+        configureRoomComboBox();
+        configureShowtimeListView();
+
+        if (showtimeMovieCombo != null) {
+            showtimeMovieCombo.setItems(movies);
         }
-        if (roomComboBox != null) {
-            roomComboBox.setItems(screeningRooms);
+        if (showtimeRoomCombo != null) {
+            showtimeRoomCombo.setItems(screeningRooms);
         }
         if (screeningRoomListView != null) {
             screeningRoomListView.setItems(screeningRooms);
         }
-        if (upcomingShowtimeListView != null) {
-            upcomingShowtimeListView.setItems(upcomingShowtimes);
-            upcomingShowtimeListView.getSelectionModel().selectedItemProperty().addListener(
+        if (showtimeListView != null) {
+            showtimeListView.setItems(allShowtimes);
+            showtimeListView.getSelectionModel().selectedItemProperty().addListener(
                     (obs, oldShowtime, selectedShowtime) -> populateForm(selectedShowtime)
             );
         }
     }
 
+    private void ensureDefaultRooms() {
+        if (screeningRooms.isEmpty()) {
+            screeningRooms.addAll(
+                    new ScreeningRoom(1, "Room 1 - Main Hall", 120),
+                    new ScreeningRoom(2, "Room 2 - IMAX", 180),
+                    new ScreeningRoom(3, "Room 3 - VIP Lounge", 60)
+            );
+        }
+    }
+
+    private void ensureDefaultShowtimes() {
+        if (allShowtimes.isEmpty() && !movies.isEmpty() && !screeningRooms.isEmpty()) {
+            Movie firstMovie = movies.get(0);
+            Movie secondMovie = movies.size() > 1 ? movies.get(1) : firstMovie;
+            Movie thirdMovie = movies.size() > 2 ? movies.get(2) : firstMovie;
+
+            ScreeningRoom firstRoom = screeningRooms.get(0);
+            ScreeningRoom secondRoom = screeningRooms.size() > 1 ? screeningRooms.get(1) : firstRoom;
+
+            allShowtimes.addAll(
+                    new Showtime(1, firstMovie, firstRoom, LocalDateTime.now().minusDays(2).withHour(14).withMinute(30)),
+                    new Showtime(2, secondMovie, secondRoom, LocalDateTime.now().minusDays(1).withHour(19).withMinute(0)),
+                    new Showtime(3, thirdMovie, firstRoom, LocalDateTime.now().plusDays(1).withHour(18).withMinute(15))
+            );
+        }
+    }
+
     private void configureMovieComboBox() {
-        if (movieComboBox == null) {
+        if (showtimeMovieCombo == null) {
             return;
         }
+
         StringConverter<Movie> movieConverter = new StringConverter<>() {
             @Override
             public String toString(Movie movie) {
@@ -107,19 +155,82 @@ public class ManagerShowtimesViewController {
             }
         };
 
-        movieComboBox.setConverter(movieConverter);
-        movieComboBox.setCellFactory(listView -> new ListCell<>() {
+        showtimeMovieCombo.setConverter(movieConverter);
+        showtimeMovieCombo.setCellFactory(listView -> new ListCell<>() {
             @Override
             protected void updateItem(Movie movie, boolean empty) {
                 super.updateItem(movie, empty);
                 setText((empty || movie == null) ? null : movie.getTitle());
             }
         });
-        movieComboBox.setButtonCell(new ListCell<>() {
+        showtimeMovieCombo.setButtonCell(new ListCell<>() {
             @Override
             protected void updateItem(Movie movie, boolean empty) {
                 super.updateItem(movie, empty);
                 setText((empty || movie == null) ? null : movie.getTitle());
+            }
+        });
+    }
+
+    private void configureRoomComboBox() {
+        if (showtimeRoomCombo == null) {
+            return;
+        }
+
+        StringConverter<ScreeningRoom> roomConverter = new StringConverter<>() {
+            @Override
+            public String toString(ScreeningRoom room) {
+                return (room == null) ? "" : room.getRoomName();
+            }
+
+            @Override
+            public ScreeningRoom fromString(String string) {
+                if (string == null || string.isBlank()) {
+                    return null;
+                }
+                return screeningRooms.stream()
+                        .filter(r -> r.getRoomName().equalsIgnoreCase(string.trim()))
+                        .findFirst()
+                        .orElse(null);
+            }
+        };
+
+        showtimeRoomCombo.setConverter(roomConverter);
+        showtimeRoomCombo.setCellFactory(listView -> new ListCell<>() {
+            @Override
+            protected void updateItem(ScreeningRoom room, boolean empty) {
+                super.updateItem(room, empty);
+                setText((empty || room == null) ? null : room.getRoomName());
+            }
+        });
+        showtimeRoomCombo.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(ScreeningRoom room, boolean empty) {
+                super.updateItem(room, empty);
+                setText((empty || room == null) ? null : room.getRoomName());
+            }
+        });
+    }
+
+    private void configureShowtimeListView() {
+        if (showtimeListView == null) {
+            return;
+        }
+        showtimeListView.setCellFactory(listView -> new ListCell<>() {
+            @Override
+            protected void updateItem(Showtime showtime, boolean empty) {
+                super.updateItem(showtime, empty);
+                if (empty || showtime == null) {
+                    setText(null);
+                } else {
+                    String title = (showtime.getMovie() != null)
+                            ? showtime.getMovie().getTitle()
+                            : "Unknown Movie";
+                    String when = (showtime.getShowDateTime() != null)
+                            ? showtime.getShowDateTime().format(DATE_TIME_FORMATTER)
+                            : "";
+                    setText(title + (when.isEmpty() ? "" : " — " + when));
+                }
             }
         });
     }
@@ -141,15 +252,15 @@ public class ManagerShowtimesViewController {
                 showtime -> showtime.getShowDateTime() != null
                         && !showtime.getShowDateTime().isBefore(LocalDateTime.now())
         );
-        if (upcomingShowtimeListView != null) {
-            upcomingShowtimeListView.refresh();
+        if (showtimeListView != null) {
+            showtimeListView.refresh();
         }
     }
 
     @FXML
     public void handleAddShowtime() {
         try {
-            int showtimeId = parsePositiveInt(showtimeIdField, "Showtime ID");
+            int showtimeId = nextShowtimeId();
             Movie movie = requireMovie();
             ScreeningRoom room = requireRoom();
             LocalDateTime dateTime = parseShowDateTime();
@@ -162,15 +273,18 @@ public class ManagerShowtimesViewController {
 
             Showtime created = new Showtime(showtimeId, movie, room, dateTime);
             allShowtimes.add(created);
-            handleRefreshUpcomingShowtimes();
+            if (showtimeListView != null) {
+                showtimeListView.refresh();
+            }
             clearForm();
+            setStatus("Added showtime for \"" + movie.getTitle() + "\".");
             showAlert(Alert.AlertType.INFORMATION, "Showtime Added", created.getSummary());
         } catch (NumberFormatException ex) {
             showAlert(Alert.AlertType.ERROR, "Invalid ID",
                     "Showtime ID must be a valid whole number.");
         } catch (DateTimeParseException ex) {
-            showAlert(Alert.AlertType.ERROR, "Invalid Time Format",
-                    "Enter time in HH:mm format (for example, 18:15).");
+            showAlert(Alert.AlertType.ERROR, "Invalid Date/Time Format",
+                    "Enter date and time as YYYY-MM-DD HH:mm (for example, 2026-12-15 18:15).");
         } catch (IllegalArgumentException | IllegalStateException ex) {
             showAlert(Alert.AlertType.ERROR, "Validation Error", ex.getMessage());
         }
@@ -194,11 +308,14 @@ public class ManagerShowtimesViewController {
             selected.setScreeningRoom(room);
             selected.setShowDateTime(dateTime);
 
-            handleRefreshUpcomingShowtimes();
+            if (showtimeListView != null) {
+                showtimeListView.refresh();
+            }
+            setStatus("Updated showtime #" + selected.getShowtimeId() + ".");
             showAlert(Alert.AlertType.INFORMATION, "Showtime Updated", selected.getSummary());
         } catch (DateTimeParseException ex) {
-            showAlert(Alert.AlertType.ERROR, "Invalid Time Format",
-                    "Enter time in HH:mm format (for example, 18:15).");
+            showAlert(Alert.AlertType.ERROR, "Invalid Date/Time Format",
+                    "Enter date and time as YYYY-MM-DD HH:mm (for example, 2026-12-15 18:15).");
         } catch (IllegalArgumentException | IllegalStateException ex) {
             showAlert(Alert.AlertType.ERROR, "Validation Error", ex.getMessage());
         }
@@ -224,6 +341,7 @@ public class ManagerShowtimesViewController {
             if (choice == ButtonType.YES) {
                 allShowtimes.remove(selected);
                 clearForm();
+                setStatus("Deleted showtime #" + selected.getShowtimeId() + ".");
             }
         });
     }
@@ -249,9 +367,22 @@ public class ManagerShowtimesViewController {
         }
     }
 
+    private int nextShowtimeId() {
+        if (showtimeIdField != null) {
+            String raw = readTrimmed(showtimeIdField);
+            if (!raw.isEmpty()) {
+                return Integer.parseInt(raw);
+            }
+        }
+        return allShowtimes.stream()
+                .mapToInt(Showtime::getShowtimeId)
+                .max()
+                .orElse(0) + 1;
+    }
+
     private Showtime getSelectedShowtime() {
-        return (upcomingShowtimeListView != null)
-                ? upcomingShowtimeListView.getSelectionModel().getSelectedItem()
+        return (showtimeListView != null)
+                ? showtimeListView.getSelectionModel().getSelectedItem()
                 : null;
     }
 
@@ -260,7 +391,7 @@ public class ManagerShowtimesViewController {
     }
 
     private Movie requireMovie() {
-        Movie movie = (movieComboBox != null) ? movieComboBox.getValue() : null;
+        Movie movie = (showtimeMovieCombo != null) ? showtimeMovieCombo.getValue() : null;
         if (movie == null) {
             throw new IllegalArgumentException("Please select a movie.");
         }
@@ -268,7 +399,7 @@ public class ManagerShowtimesViewController {
     }
 
     private ScreeningRoom requireRoom() {
-        ScreeningRoom room = (roomComboBox != null) ? roomComboBox.getValue() : null;
+        ScreeningRoom room = (showtimeRoomCombo != null) ? showtimeRoomCombo.getValue() : null;
         if (room == null) {
             throw new IllegalArgumentException("Please select a screening room.");
         }
@@ -276,14 +407,20 @@ public class ManagerShowtimesViewController {
     }
 
     private LocalDateTime parseShowDateTime() {
+        if (showtimeDateTimeField != null) {
+            String rawDateTime = readTrimmed(showtimeDateTimeField);
+            if (rawDateTime.isEmpty()) {
+                throw new IllegalArgumentException("Please enter a date and time (YYYY-MM-DD HH:mm).");
+            }
+            return LocalDateTime.parse(rawDateTime, DATE_TIME_FORMATTER);
+        }
+
         LocalDate date = (showDatePicker != null) ? showDatePicker.getValue() : null;
         if (date == null) {
             throw new IllegalArgumentException("Please select a show date.");
         }
 
-        String rawTime = (showTimeField == null || showTimeField.getText() == null)
-                ? ""
-                : showTimeField.getText().trim();
+        String rawTime = readTrimmed(showTimeField);
         if (rawTime.isEmpty()) {
             throw new IllegalArgumentException("Please enter a show time (HH:mm).");
         }
@@ -299,11 +436,14 @@ public class ManagerShowtimesViewController {
         if (showtimeIdField != null) {
             showtimeIdField.setText(String.valueOf(showtime.getShowtimeId()));
         }
-        if (movieComboBox != null) {
-            movieComboBox.setValue(showtime.getMovie());
+        if (showtimeMovieCombo != null) {
+            showtimeMovieCombo.setValue(showtime.getMovie());
         }
-        if (roomComboBox != null) {
-            roomComboBox.setValue(showtime.getScreeningRoom());
+        if (showtimeRoomCombo != null) {
+            showtimeRoomCombo.setValue(showtime.getScreeningRoom());
+        }
+        if (showtimeDateTimeField != null && showtime.getShowDateTime() != null) {
+            showtimeDateTimeField.setText(showtime.getShowDateTime().format(DATE_TIME_FORMATTER));
         }
         if (showDatePicker != null && showtime.getShowDateTime() != null) {
             showDatePicker.setValue(showtime.getShowDateTime().toLocalDate());
@@ -313,22 +453,28 @@ public class ManagerShowtimesViewController {
         }
     }
 
-    private int parsePositiveInt(TextField field, String fieldName) {
-        String raw = (field == null || field.getText() == null) ? "" : field.getText().trim();
-        if (raw.isEmpty()) {
-            throw new IllegalArgumentException(fieldName + " cannot be empty.");
-        }
-        return Integer.parseInt(raw);
+    private String readTrimmed(TextField field) {
+        return (field == null || field.getText() == null) ? "" : field.getText().trim();
     }
 
     private void clearForm() {
         if (showtimeIdField != null) showtimeIdField.clear();
-        if (movieComboBox != null) movieComboBox.getSelectionModel().clearSelection();
-        if (roomComboBox != null) roomComboBox.getSelectionModel().clearSelection();
+        if (showtimeMovieCombo != null) showtimeMovieCombo.getSelectionModel().clearSelection();
+        if (showtimeRoomCombo != null) showtimeRoomCombo.getSelectionModel().clearSelection();
+        if (showtimeDateTimeField != null) showtimeDateTimeField.clear();
         if (showDatePicker != null) showDatePicker.setValue(null);
         if (showTimeField != null) showTimeField.clear();
-        if (upcomingShowtimeListView != null) {
-            upcomingShowtimeListView.getSelectionModel().clearSelection();
+        if (showtimeListView != null) {
+            showtimeListView.getSelectionModel().clearSelection();
+        }
+        if (errorLabel != null) {
+            errorLabel.setText("");
+        }
+    }
+
+    private void setStatus(String message) {
+        if (statusLabel != null) {
+            statusLabel.setText(Objects.toString(message, ""));
         }
     }
 

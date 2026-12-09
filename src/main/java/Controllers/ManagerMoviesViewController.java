@@ -46,6 +46,7 @@ public class ManagerMoviesViewController {
 
     @FXML
     public void initialize() {
+        ensureDefaultMovies();
         if (movieListView != null) {
             movieListView.setItems(movies);
             movieListView.setCellFactory(listView -> new ListCell<>() {
@@ -62,25 +63,30 @@ public class ManagerMoviesViewController {
             movieListView.getSelectionModel().selectedItemProperty().addListener(
                     (obs, oldMovie, selectedMovie) -> populateForm(selectedMovie)
             );
-            if (movies.isEmpty()) {
-                movies.addAll(
-                        new Movie(1, "Dune: Part Two", "Sci-Fi", 166, "PG-13"),
-                        new Movie(2, "Past Lives", "Drama", 106, "PG"),
-                        new Movie(3, "Scared to Commit", "Thriller", 118, "PG-13"),
-                        new Movie(4, "The unfixed error in java", "Horror", 104, "PG-13"),
-                        new Movie(5, "The last Program", "Sci-Fi", 132, "PG-13"),
-                        new Movie(6, "Last night submissions", "Drama", 98, "PG"),
-                        new Movie(7, "Why CST?", "Documentary", 95, "G")
-                );
-            }
+        }
+    }
+
+    public static void ensureDefaultMovies() {
+        if (movies.isEmpty()) {
+            movies.addAll(
+                    new Movie(1, "Dune: Part Two", "Sci-Fi", 166, "PG-13"),
+                    new Movie(2, "Past Lives", "Drama", 106, "PG"),
+                    new Movie(3, "Scared to Commit", "Thriller", 118, "PG-13"),
+                    new Movie(4, "The unfixed error in java", "Horror", 104, "PG-13"),
+                    new Movie(5, "The last Program", "Sci-Fi", 132, "PG-13"),
+                    new Movie(6, "Last night submissions", "Drama", 98, "PG"),
+                    new Movie(7, "Why CST?", "Documentary", 95, "G")
+            );
         }
     }
 
     public ObservableList<Movie> getMovies() {
+        ensureDefaultMovies();
         return movies;
     }
 
     public static ObservableList<Movie> getSharedMovies() {
+        ensureDefaultMovies();
         return movies;
     }
 
